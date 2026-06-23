@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Da Vinci Resolution — Digital Student ID Notebook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .hero{
+    position:relative;z-index:1;
+    padding:var(--s7) 0 var(--s6);
+    display:grid;grid-template-columns:1.1fr .9fr;gap:var(--s6);
+    align-items:center;
+  }
+  @media (max-width:880px){.hero{grid-template-columns:1fr;padding-top:var(--s6);}}
+  .hero h1{font-size:clamp(2.1rem,4vw,3.4rem);line-height:1.12;max-width:18ch;}
+  .hero p.lede{font-size:1.15rem;color:var(--parchment-dim);max-width:42ch;margin-bottom:var(--s5);}
+  .hero-actions{display:flex;gap:var(--s4);flex-wrap:wrap;}
+
+  /* spiral + card mockup */
+  .stage{position:relative;height:480px;}
+  .spiral-svg{position:absolute;inset:0;width:100%;height:100%;}
+  .spiral-path{
+    fill:none;stroke:var(--gold);stroke-width:1.4;opacity:.55;
+    stroke-dasharray:1200;stroke-dashoffset:1200;
+    animation:draw 2.6s ease-out forwards .2s;
+  }
+  .spiral-rect{fill:none;stroke:var(--phosphor);stroke-width:1;opacity:.22;}
+  @keyframes draw{to{stroke-dashoffset:0;}}
+
+  .mock-card{
+    position:absolute;left:50%;top:50%;
+    transform:translate(-50%,-50%) rotate(-6deg);
+    width:340px;aspect-ratio:1.618/1;
+    background:linear-gradient(160deg,#0F1611,#0A0E0C 60%);
+    border:1px solid var(--gold);
+    border-radius:10px;
+    padding:var(--s4);
+    box-shadow:0 30px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(62,217,139,.08);
+    animation:float 6s ease-in-out infinite;
+  }
+  @keyframes float{0%,100%{transform:translate(-50%,-50%) rotate(-6deg) translateY(0);}50%{transform:translate(-50%,-50%) rotate(-4deg) translateY(-10px);}}
+  .mock-top{display:flex;justify-content:space-between;align-items:flex-start;}
+  .mock-eyebrow{font-family:var(--font-mono);font-size:.58rem;letter-spacing:.18em;color:var(--gold-bright);text-transform:uppercase;}
+  .mock-phi{font-family:var(--font-display);color:var(--phosphor);font-size:1.1rem;}
+  .mock-body{display:flex;gap:var(--s3);margin-top:var(--s4);align-items:center;}
+  .mock-photo{
+    width:64px;height:64px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--phosphor-dim), #0A0E0C 70%);
+    border:1px solid var(--phosphor);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-display);color:var(--phosphor);font-size:1.3rem;
+  }
+  .mock-name{font-family:var(--font-display);font-size:1.05rem;color:var(--parchment);}
+  .mock-meta{font-family:var(--font-mono);font-size:.66rem;color:var(--parchment-dim);margin-top:.2rem;}
+  .mock-bars{display:flex;gap:3px;margin-top:var(--s4);}
+  .mock-bars span{flex:1;height:18px;background:repeating-linear-gradient(90deg,var(--phosphor) 0 2px, transparent 2px 4px);opacity:.5;}
+  .mock-house-stripe{height:5px;background:var(--phosphor);border-radius:2px;margin-top:var(--s3);opacity:.85;}
+  .mock-chips{display:flex;gap:.4rem;margin-top:var(--s4);flex-wrap:wrap;}
+  .mock-chips span{
+    font-family:var(--font-mono);font-size:.62rem;border:1px solid var(--phosphor);color:var(--phosphor);
+    padding:.22rem .55rem;border-radius:20px;background:rgba(62,217,139,.06);
+  }
+
+  section{position:relative;z-index:1;padding:var(--s6) 0;}
+  .section-head{max-width:46ch;margin-bottom:var(--s5);}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s5);}
+  @media (max-width:880px){.steps{grid-template-columns:1fr;}}
+  .step{border-top:1px solid var(--gold);padding-top:var(--s3);}
+  .step .num{font-family:var(--font-mono);color:var(--gold-bright);font-size:.8rem;}
+  .step h3{font-size:1.15rem;margin-top:var(--s2);}
+  .step p{color:var(--parchment-dim);font-size:.98rem;}
+
+  .features{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s4);}
+  @media (max-width:980px){.features{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:560px){.features{grid-template-columns:1fr;}}
+  .feature{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4);}
+  .feature .glyph{color:var(--phosphor);font-family:var(--font-display);font-size:1.3rem;margin-bottom:var(--s2);display:block;}
+  .feature h4{font-size:1rem;margin-bottom:var(--s1);}
+  .feature p{font-size:.92rem;color:var(--parchment-dim);margin:0;}
+
+  .cta-band{
+    text-align:center;border:1px solid var(--line);border-radius:var(--radius);
+    padding:var(--s6) var(--s4);background:radial-gradient(ellipse at center, rgba(62,217,139,.06), transparent 70%);
+  }
+  .cta-band h2{font-size:1.8rem;margin-bottom:var(--s3);}
+  .cta-band p{color:var(--parchment-dim);margin-bottom:var(--s5);}
+</style>
+</head>
+<body>
+<div class="ratio-field" aria-hidden="true"></div>
+
+<nav class="topnav">
+  <div class="inner">
+    <div class="brand"><span class="phi">φ</span> Da Vinci Resolution</div>
+    <div class="navlinks">
+      <a href="index.html" class="active">Suite</a>
+      <a href="generator.html">Card Generator</a>
+      <a href="dashboard.html">Principal Dashboard</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+  <header class="hero">
+    <div>
+      <p class="eyebrow">Digital Student Identity Notebook</p>
+      <h1>Every student, recorded in one ledger and carried as one card.</h1>
+      <p class="lede">Issue a digital ID with the fields ICSE and CBSE registers actually ask for — board, house, admission number, guardian and emergency contact — plus space for what the student's into right now. Log it as a JSON entry in your own notebook, no server, no login wall.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="generator.html">Generate a card</a>
+        <a class="btn gold" href="dashboard.html">Open principal dashboard</a>
+      </div>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <svg class="spiral-svg" viewBox="0 0 400 480">
+        <rect class="spiral-rect" x="40" y="60" width="320" height="198"></rect>
+        <rect class="spiral-rect" x="162" y="60" width="198" height="122"></rect>
+        <rect class="spiral-rect" x="162" y="182" width="76" height="76"></rect>
+        <path class="spiral-path" d="M360,258
+          A198,198 0 0,1 162,60
+          A122,122 0 0,1 284,182
+          A76,76 0 0,1 208,258
+          A47,47 0 0,1 255,211
+          A29,29 0 0,1 226,182" />
+      </svg>
+      <div class="mock-card">
+        <div class="mock-top">
+          <span class="mock-eyebrow">Delhi Public School · CBSE</span>
+          <span class="mock-phi">φ</span>
+        </div>
+        <div class="mock-house-stripe"></div>
+        <div class="mock-body">
+          <div class="mock-photo">AR</div>
+          <div>
+            <div class="mock-name">Aanya Raghav</div>
+            <div class="mock-meta">CLASS X-B&nbsp;&nbsp;·&nbsp;&nbsp;ROLL 24</div>
+            <div class="mock-meta">VALID THRU 2027-03</div>
+          </div>
+        </div>
+        <div class="mock-chips"><span>Robotics</span><span>Football</span><span>Coding</span></div>
+      </div>
+    </div>
+  </header>
+
+  <section>
+    <div class="section-head">
+      <p class="eyebrow">How the notebook works</p>
+      <h2>Three entries, one ledger</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="num">01</div>
+        <h3>Write the entry</h3>
+        <p>Fill in a student's record once. It's saved to your notebook as a JSON object the moment you submit it — nothing leaves your browser.</p>
+      </div>
+      <div class="step">
+        <div class="num">02</div>
+        <h3>The card renders itself</h3>
+        <p>Name, photo, and class are laid out on a canvas card built to φ proportions, ready to download as an image.</p>
+      </div>
+      <div class="step">
+        <div class="num">03</div>
+        <h3>Back it up, share it, hand it off</h3>
+        <p>Export the whole notebook to a .json backup file any time, restore it on another machine, or share a card straight to a feed.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <p class="eyebrow">What's inside</p>
+      <h2>Built for a classroom, not a server room</h2>
+    </div>
+    <div class="features">
+      <div class="feature">
+        <span class="glyph">⧉</span>
+        <h4>JSON notebook storage</h4>
+        <p>Every card is a ledger entry, stored as plain JSON — readable, portable, yours.</p>
+      </div>
+      <div class="feature">
+        <span class="glyph">↻</span>
+        <h4>Backup &amp; restore</h4>
+        <p>One click writes the full notebook to a dated .json file. Restoring reads it straight back in.</p>
+      </div>
+      <div class="feature">
+        <span class="glyph">↗</span>
+        <h4>Share to social</h4>
+        <p>Download the rendered card as an image, or push it through your device's native share sheet.</p>
+      </div>
+      <div class="feature">
+        <span class="glyph">▦</span>
+        <h4>Principal dashboard</h4>
+        <p>Every entry in one admin view — searchable, filterable by class or house, with a live headcount.</p>
+      </div>
+      <div class="feature">
+        <span class="glyph">✎</span>
+        <h4>Built for ICSE &amp; CBSE registers</h4>
+        <p>Admission number, board, academic year, house, blood group, guardian and emergency contact — a flippable back side carries what the front has no room for.</p>
+      </div>
+      <div class="feature">
+        <span class="glyph">✦</span>
+        <h4>Room for who they actually are</h4>
+        <p>An interest field lets each student tag what they're into — robotics, football, K-pop, whatever's true this term — and the dashboard surfaces it as a trend.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="cta-band">
+      <h2>Open the notebook</h2>
+      <p>Start with a single card, or jump straight to the dashboard to see the whole roster.</p>
+      <div class="hero-actions" style="justify-content:center;">
+        <a class="btn primary" href="generator.html">Generate a card</a>
+        <a class="btn gold" href="dashboard.html">Principal dashboard</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer class="suite-footer">DA VINCI RESOLUTION · φ 1.618 · A NOTEBOOK, NOT A DATABASE</footer>
+
+</body>
+</html>

@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Principal Dashboard — Da Vinci Resolution</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .dash-head{position:relative;z-index:1;padding:var(--s5) 0 var(--s4);display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:var(--s4);}
+  .dash-head h1{font-size:1.9rem;margin-bottom:.2rem;}
+  .dash-head p{color:var(--parchment-dim);margin:0;max-width:58ch;}
+  .backup-actions{display:flex;gap:var(--s2);}
+  #restoreInput{display:none;}
+
+  .stats{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:var(--s4);margin-bottom:var(--s5);}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4);}
+  .stat .num{font-family:var(--font-display);font-size:2rem;color:var(--phosphor);}
+  .stat .label{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--parchment-dim);}
+
+  .chart-grid{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);margin-bottom:var(--s5);align-items:start;}
+  @media (max-width:880px){.chart-grid{grid-template-columns:1fr;}}
+  .chart-panel h3{font-size:1rem;margin-bottom:var(--s4);}
+  .bar-row{display:grid;grid-template-columns:110px 1fr 44px;align-items:center;gap:var(--s3);margin-bottom:var(--s2);}
+  .bar-row .lbl{font-family:var(--font-mono);font-size:.76rem;color:var(--parchment-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;}
+  .bar-track{background:var(--ink-2);border-radius:2px;height:10px;overflow:hidden;}
+  .bar-fill{height:100%;background:linear-gradient(90deg,var(--phosphor-dim),var(--phosphor));}
+  .bar-row .cnt{font-family:var(--font-mono);font-size:.76rem;color:var(--parchment);text-align:right;}
+
+  .interest-panel{position:relative;z-index:1;margin-bottom:var(--s5);}
+  .interest-panel h3{font-size:1rem;margin-bottom:.3rem;}
+  .interest-panel .sub{font-family:var(--font-mono);font-size:.74rem;color:var(--parchment-dim);margin-bottom:var(--s4);}
+  .interest-cloud{display:flex;flex-wrap:wrap;gap:.5rem;}
+
+  .controls{position:relative;z-index:1;display:flex;gap:var(--s3);flex-wrap:wrap;margin-bottom:var(--s4);}
+  .controls input, .controls select{margin-bottom:0;max-width:240px;}
+
+  table.roster{position:relative;z-index:1;width:100%;border-collapse:collapse;font-size:.9rem;min-width:980px;}
+  table.roster th{
+    text-align:left;font-family:var(--font-mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--parchment-dim);border-bottom:1px solid var(--line);padding:var(--s2) var(--s3);
+  }
+  table.roster td{border-bottom:1px solid var(--line);padding:var(--s2) var(--s3);vertical-align:middle;}
+  table.roster tr:hover td{background:rgba(62,217,139,.04);}
+  .row-photo{width:34px;height:34px;border-radius:50%;border:1px solid var(--phosphor);overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:#0A0E0C;font-family:var(--font-display);color:var(--phosphor);font-size:.8rem;flex:none;}
+  .row-photo img{width:100%;height:100%;object-fit:cover;}
+  .row-actions{display:flex;gap:var(--s2);flex-wrap:wrap;}
+  .empty-state{font-family:var(--font-mono);font-size:.85rem;color:var(--parchment-dim);border:1px dashed var(--line);border-radius:var(--radius);padding:var(--s6);text-align:center;}
+  .house-cell{display:flex;align-items:center;}
+
+  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:var(--s4);overflow-y:auto;}
+  .modal-backdrop.show{display:flex;}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s5);max-width:620px;width:100%;max-height:90vh;overflow-y:auto;}
+  .modal h3{margin-bottom:var(--s4);}
+  .modal-actions{display:flex;gap:var(--s3);justify-content:flex-end;margin-top:var(--s3);}
+</style>
+</head>
+<body>
+<div class="ratio-field" aria-hidden="true"></div>
+
+<nav class="topnav">
+  <div class="inner">
+    <div class="brand"><span class="phi">φ</span> Da Vinci Resolution</div>
+    <div class="navlinks">
+      <a href="index.html">Suite</a>
+      <a href="generator.html">Card Generator</a>
+      <a href="dashboard.html" class="active">Principal Dashboard</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+
+  <div class="dash-head">
+    <div>
+      <p class="eyebrow">Admin view</p>
+      <h1>Every entry in the notebook</h1>
+      <p>Search, filter, and edit any record — including the board, house, and emergency details ICSE and CBSE registers expect. Open any student's actual card without leaving the roster.</p>
+    </div>
+    <div class="backup-actions">
+      <button id="backupBtn" class="btn small gold">Backup notebook (.json)</button>
+      <button id="restoreBtn" class="btn small">Restore from .json</button>
+      <input type="file" id="restoreInput" accept="application/json">
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="num" id="statTotal">0</div><div class="label">Total students</div></div>
+    <div class="stat"><div class="num" id="statClasses">0</div><div class="label">Classes represented</div></div>
+    <div class="stat"><div class="num" id="statHouses">0</div><div class="label">Houses active</div></div>
+    <div class="stat"><div class="num" id="statWeek">0</div><div class="label">Added this week</div></div>
+    <div class="stat"><div class="num" id="statUpdated">—</div><div class="label">Notebook last updated</div></div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="panel chart-panel">
+      <h3>Headcount by class</h3>
+      <div id="chartClass"></div>
+    </div>
+    <div class="panel chart-panel">
+      <h3>Headcount by house</h3>
+      <div id="chartHouse"></div>
+    </div>
+  </div>
+
+  <div class="panel interest-panel">
+    <h3>Trending interests</h3>
+    <p class="sub">Pulled straight from every card's interest tags — a quick read on what this generation of students is into.</p>
+    <div class="interest-cloud" id="interestCloud"></div>
+  </div>
+
+  <div class="controls">
+    <input id="searchInput" placeholder="Search by name or roll no.">
+    <select id="classFilter"><option value="">All classes</option></select>
+    <select id="houseFilter">
+      <option value="">All houses</option>
+      <option>Red House</option><option>Blue House</option><option>Green House</option><option>Yellow House</option>
+    </select>
+  </div>
+
+  <div style="overflow-x:auto;">
+    <table class="roster">
+      <thead>
+        <tr><th></th><th>Name</th><th>Class</th><th>House</th><th>Board</th><th>Roll / Adm. No</th><th>Valid thru</th><th>Added</th><th></th></tr>
+      </thead>
+      <tbody id="rosterBody"></tbody>
+    </table>
+    <div id="emptyState" class="empty-state" style="display:none;">No matching entries. Try a different search, or generate the first card.</div>
+  </div>
+
+</div>
+
+<div class="modal-backdrop" id="editBackdrop">
+  <div class="modal">
+    <h3>Edit entry</h3>
+
+    <p class="form-section-label">School &amp; academic record</p>
+    <div class="field-row">
+      <div><label for="mSchool">School name</label><input id="mSchool"></div>
+      <div><label for="mBoard">Board</label>
+        <select id="mBoard"><option value="CBSE">CBSE</option><option value="ICSE">ICSE</option><option value="State Board">State Board</option><option value="Other">Other</option></select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div><label for="mYear">Academic year</label><input id="mYear"></div>
+      <div><label for="mAdmission">Admission no.</label><input id="mAdmission"></div>
+    </div>
+
+    <p class="form-section-label">Student details</p>
+    <label for="mName">Full name</label>
+    <input id="mName">
+    <div class="field-row">
+      <div><label for="mRoll">Roll no.</label><input id="mRoll"></div>
+      <div><label for="mClass">Class / section</label><input id="mClass"></div>
+    </div>
+    <div class="field-row">
+      <div><label for="mCourse">Stream</label><input id="mCourse"></div>
+      <div><label for="mValid">Valid through</label><input id="mValid" type="month"></div>
+    </div>
+    <div class="field-row">
+      <div><label for="mDob">Date of birth</label><input id="mDob" type="date"></div>
+      <div><label for="mBlood">Blood group</label><input id="mBlood"></div>
+    </div>
+    <label for="mHouse">House</label>
+    <select id="mHouse">
+      <option value="">No house</option>
+      <option>Red House</option><option>Blue House</option><option>Green House</option><option>Yellow House</option>
+    </select>
+
+    <p class="form-section-label">Guardian &amp; emergency contact</p>
+    <label for="mGuardianName">Father's / guardian's name</label>
+    <input id="mGuardianName">
+    <div class="field-row">
+      <div><label for="mEmergency">Emergency contact</label><input id="mEmergency"></div>
+      <div><label for="mTransport">Transport</label><input id="mTransport"></div>
+    </div>
+    <label for="mAddress">Residential address</label>
+    <textarea id="mAddress" rows="2"></textarea>
+
+    <p class="form-section-label">Interests &amp; talents</p>
+    <label for="mInterests">Comma-separated</label>
+    <input id="mInterests">
+
+    <div class="modal-actions">
+      <button class="btn" id="cancelEdit">Cancel</button>
+      <button class="btn primary" id="saveEdit">Save changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- view-card lightbox, shared markup pattern with generator.html -->
+<div class="viewer-backdrop" id="viewerBackdrop">
+  <div class="viewer-modal">
+    <div class="viewer-head">
+      <div>
+        <h3 id="viewerName">Student card</h3>
+        <p id="viewerMeta"></p>
+      </div>
+      <button class="viewer-close" id="viewerClose" aria-label="Close">&times;</button>
+    </div>
+    <div class="card-stage">
+      <canvas id="viewerCanvas" aria-label="Full-size student ID card"></canvas>
+    </div>
+    <div class="viewer-actions">
+      <button class="btn gold" id="viewerDownloadBtn">Download PNG</button>
+      <button class="btn" id="viewerShareBtn">Share to social</button>
+      <button class="btn" id="viewerFlipBtn">Flip card ⟲</button>
+      <span class="side-indicator" id="viewerSideIndicator">Front</span>
+    </div>
+  </div>
+</div>
+
+<footer class="suite-footer">DA VINCI RESOLUTION · φ 1.618 · A NOTEBOOK, NOT A DATABASE</footer>
+
+<script src="store.js"></script>
+<script src="card-render.js"></script>
+<script>
+let editingId = null;
+
+function renderStats(){
+  const list = Notebook.all();
+  document.getElementById('statTotal').textContent = list.length;
+  document.getElementById('statClasses').textContent = Object.keys(Notebook.byClass()).length;
+  document.getElementById('statHouses').textContent = Object.keys(Notebook.byHouse()).filter(h => h !== 'Unassigned').length;
+
+  const weekAgo = Date.now() - 7*24*60*60*1000;
+  document.getElementById('statWeek').textContent = list.filter(c => new Date(c.createdAt).getTime() >= weekAgo).length;
+
+  const meta = JSON.parse(localStorage.getItem('davinci_id_notebook_meta_v1') || 'null');
+  document.getElementById('statUpdated').textContent = meta ? new Date(meta.updatedAt).toLocaleDateString() : '—';
+}
+
+function renderBarChart(targetId, groups, colorFn){
+  const entries = Object.entries(groups).sort((a,b) => b[1]-a[1]);
+  const el = document.getElementById(targetId);
+  if(!entries.length){
+    el.innerHTML = '<div class="empty-state">No data yet.</div>';
+    return;
+  }
+  const max = Math.max(...entries.map(e => e[1]));
+  el.innerHTML = entries.map(([key,count]) => `
+    <div class="bar-row">
+      <div class="lbl">${colorFn ? `<span class="house-dot" style="background:${colorFn(key)}"></span>` : ''}${key}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.max(4,(count/max)*100)}%; ${colorFn ? `background:${colorFn(key)}` : ''}"></div></div>
+      <div class="cnt">${count}</div>
+    </div>
+  `).join('');
+}
+
+function renderInterestCloud(){
+  const top = Notebook.topInterests(18);
+  const el = document.getElementById('interestCloud');
+  if(!top.length){
+    el.innerHTML = '<div class="empty-state">No interest tags logged yet — they\u2019ll show up here once cards include them.</div>';
+    return;
+  }
+  const max = top[0][1];
+  el.innerHTML = top.map(([tag,count]) => {
+    const big = count >= max * 0.66;
+    return `<span class="chip ${big ? 'gold' : ''}">${tag} <span class="count">${count}</span></span>`;
+  }).join('');
+}
+
+function populateFilters(){
+  const sel = document.getElementById('classFilter');
+  const current = sel.value;
+  const classes = Object.keys(Notebook.byClass()).sort();
+  sel.innerHTML = '<option value="">All classes</option>' + classes.map(c => `<option value="${c}">${c}</option>`).join('');
+  sel.value = current;
+}
+
+function renderRoster(){
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const cls = document.getElementById('classFilter').value;
+  const house = document.getElementById('houseFilter').value;
+  let list = Notebook.all();
+  if(cls) list = list.filter(c => (c.className||'Unassigned') === cls);
+  if(house) list = list.filter(c => c.house === house);
+  if(q) list = list.filter(c => (c.name||'').toLowerCase().includes(q) || (c.roll||'').toLowerCase().includes(q) || (c.admissionNo||'').toLowerCase().includes(q));
+
+  const body = document.getElementById('rosterBody');
+  document.getElementById('emptyState').style.display = list.length ? 'none' : 'block';
+
+  body.innerHTML = list.map(c => `
+    <tr data-id="${c.id}">
+      <td><span class="row-photo">${c.photo ? `<img src="${c.photo}" alt="">` : Notebook.initials(c.name)}</span></td>
+      <td>${c.name||'—'}</td>
+      <td>${c.className||'—'}</td>
+      <td><span class="house-cell">${c.house ? `<span class="house-dot" style="background:${HOUSES[c.house]||'#5C6962'}"></span>${c.house}` : '—'}</span></td>
+      <td>${c.board||'—'}</td>
+      <td>${c.roll||'—'}${c.admissionNo ? ` / ${c.admissionNo}` : ''}</td>
+      <td>${c.validThru||'—'}</td>
+      <td>${new Date(c.createdAt).toLocaleDateString()}</td>
+      <td>
+        <div class="row-actions">
+          <button class="btn small view-row" data-id="${c.id}">View card</button>
+          <button class="btn small gold edit-row" data-id="${c.id}">Edit</button>
+          <button class="btn small danger del-row" data-id="${c.id}">Delete</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+
+  body.querySelectorAll('.view-row').forEach(btn => btn.addEventListener('click', () => {
+    const entry = Notebook.get(btn.dataset.id);
+    if(entry) openViewer(entry);
+  }));
+  body.querySelectorAll('.edit-row').forEach(btn => btn.addEventListener('click', () => openEdit(btn.dataset.id)));
+  body.querySelectorAll('.del-row').forEach(btn => btn.addEventListener('click', () => {
+    if(!confirm('Remove this entry from the notebook?')) return;
+    Notebook.remove(btn.dataset.id);
+    refreshAll();
+    toast('Entry removed.');
+  }));
+}
+
+function openEdit(id){
+  const entry = Notebook.get(id);
+  if(!entry) return;
+  editingId = id;
+  document.getElementById('mSchool').value = entry.school||'';
+  document.getElementById('mBoard').value = entry.board||'CBSE';
+  document.getElementById('mYear').value = entry.academicYear||'';
+  document.getElementById('mAdmission').value = entry.admissionNo||'';
+  document.getElementById('mName').value = entry.name||'';
+  document.getElementById('mRoll').value = entry.roll||'';
+  document.getElementById('mClass').value = entry.className||'';
+  document.getElementById('mCourse').value = entry.course||'';
+  document.getElementById('mValid').value = entry.validThru||'';
+  document.getElementById('mDob').value = entry.dob||'';
+  document.getElementById('mBlood').value = entry.blood||'';
+  document.getElementById('mHouse').value = entry.house||'';
+  document.getElementById('mGuardianName').value = entry.guardianName||'';
+  document.getElementById('mEmergency').value = entry.emergency||'';
+  document.getElementById('mTransport').value = entry.transport||'';
+  document.getElementById('mAddress').value = entry.address||'';
+  document.getElementById('mInterests').value = (entry.interests||[]).join(', ');
+  document.getElementById('editBackdrop').classList.add('show');
+}
+
+document.getElementById('cancelEdit').addEventListener('click', () => {
+  document.getElementById('editBackdrop').classList.remove('show');
+  editingId = null;
+});
+
+document.getElementById('saveEdit').addEventListener('click', () => {
+  if(!editingId) return;
+  Notebook.update(editingId, {
+    school: document.getElementById('mSchool').value.trim(),
+    board: document.getElementById('mBoard').value,
+    academicYear: document.getElementById('mYear').value.trim(),
+    admissionNo: document.getElementById('mAdmission').value.trim(),
+    name: document.getElementById('mName').value.trim(),
+    roll: document.getElementById('mRoll').value.trim(),
+    className: document.getElementById('mClass').value.trim(),
+    course: document.getElementById('mCourse').value.trim(),
+    validThru: document.getElementById('mValid').value,
+    dob: document.getElementById('mDob').value,
+    blood: document.getElementById('mBlood').value.trim(),
+    house: document.getElementById('mHouse').value,
+    guardianName: document.getElementById('mGuardianName').value.trim(),
+    emergency: document.getElementById('mEmergency').value.trim(),
+    transport: document.getElementById('mTransport').value.trim(),
+    address: document.getElementById('mAddress').value.trim(),
+    interests: document.getElementById('mInterests').value.split(',').map(s=>s.trim()).filter(Boolean)
+  });
+  document.getElementById('editBackdrop').classList.remove('show');
+  editingId = null;
+  refreshAll();
+  toast('Entry updated.');
+});
+
+document.getElementById('searchInput').addEventListener('input', renderRoster);
+document.getElementById('classFilter').addEventListener('change', renderRoster);
+document.getElementById('houseFilter').addEventListener('change', renderRoster);
+
+document.getElementById('backupBtn').addEventListener('click', () => {
+  const n = Notebook.backup();
+  toast(n ? `Backed up ${n} entr${n===1?'y':'ies'} to a .json file.` : 'Notebook is empty — nothing to back up yet.');
+});
+
+const restoreInput = document.getElementById('restoreInput');
+document.getElementById('restoreBtn').addEventListener('click', () => restoreInput.click());
+restoreInput.addEventListener('change', async () => {
+  const file = restoreInput.files[0];
+  if(!file) return;
+  const merge = confirm('Merge this backup into the current notebook?\n\nOK = merge (keeps existing entries)\nCancel = replace (overwrites everything currently saved)');
+  try{
+    const result = await Notebook.restore(file, merge ? 'merge' : 'replace');
+    toast(`Notebook restored — ${result.count} entries now saved.`);
+    refreshAll();
+  }catch(err){
+    toast('Could not restore that file: ' + err.message, true);
+  }
+  restoreInput.value = '';
+});
+
+/* ---------- view-card lightbox ---------- */
+
+const viewerCanvas = document.getElementById('viewerCanvas');
+viewerCanvas.width = CARD_TOTAL_W; viewerCanvas.height = CARD_TOTAL_H;
+let viewerEntry = null;
+let viewerSide = 'front';
+
+async function renderViewerSide(){
+  if(!viewerEntry) return;
+  await renderCard(viewerCanvas, viewerEntry, viewerSide);
+  document.getElementById('viewerSideIndicator').textContent = viewerSide === 'front' ? 'Front' : 'Back';
+}
+
+function openViewer(entry){
+  viewerEntry = entry;
+  viewerSide = 'front';
+  document.getElementById('viewerName').textContent = entry.name || 'Unnamed Student';
+  document.getElementById('viewerMeta').textContent = `${entry.className||'—'} · ROLL ${entry.roll||'—'} · ${entry.id||''}`;
+  renderViewerSide();
+  document.getElementById('viewerBackdrop').classList.add('show');
+}
+
+document.getElementById('viewerClose').addEventListener('click', () => {
+  document.getElementById('viewerBackdrop').classList.remove('show');
+});
+document.getElementById('viewerBackdrop').addEventListener('click', (e) => {
+  if(e.target.id === 'viewerBackdrop') document.getElementById('viewerBackdrop').classList.remove('show');
+});
+document.getElementById('viewerFlipBtn').addEventListener('click', () => {
+  viewerSide = viewerSide === 'front' ? 'back' : 'front';
+  renderViewerSide();
+});
+document.getElementById('viewerDownloadBtn').addEventListener('click', () => {
+  downloadCanvasPNG(viewerCanvas, `${(viewerEntry?.name||'student-card').replace(/\s+/g,'_')}_${viewerSide}.png`);
+});
+document.getElementById('viewerShareBtn').addEventListener('click', async () => {
+  const result = await shareCanvasPNG(
+    viewerCanvas,
+    `${(viewerEntry?.name||'student-card').replace(/\s+/g,'_')}_${viewerSide}.png`,
+    'Student ID',
+    `${viewerEntry?.name}'s digital student ID — Da Vinci Resolution`
+  );
+  if(result === 'downloaded') toast('Your device can\u2019t share files directly — the card downloaded instead. Attach it to your post manually.');
+});
+
+function refreshAll(){
+  renderStats();
+  renderBarChart('chartClass', Notebook.byClass());
+  renderBarChart('chartHouse', Notebook.byHouse(), (h) => HOUSES[h] || '#5C6962');
+  renderInterestCloud();
+  populateFilters();
+  renderRoster();
+}
+
+refreshAll();
+</script>
+</body>
+</html>

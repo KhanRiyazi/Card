@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Card Generator — Da Vinci Resolution</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .layout{
+    position:relative;z-index:1;
+    padding:var(--s5) 0 var(--s7);
+    display:grid;grid-template-columns:.95fr 1.05fr;gap:var(--s5);
+    align-items:start;
+  }
+  @media (max-width:980px){.layout{grid-template-columns:1fr;}}
+
+  .page-head{margin-bottom:var(--s5);}
+  .page-head h1{font-size:1.9rem;}
+  .page-head p{color:var(--parchment-dim);max-width:56ch;}
+
+  .form-actions{display:flex;gap:var(--s3);flex-wrap:wrap;margin-top:var(--s2);}
+
+  .preview-wrap{position:sticky;top:84px;}
+  .preview-actions{display:flex;gap:var(--s3);margin-top:var(--s4);flex-wrap:wrap;align-items:center;}
+  .side-indicator{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.1em;color:var(--gold-bright);text-transform:uppercase;}
+  .preview-note{font-family:var(--font-mono);font-size:.72rem;color:var(--parchment-dim);margin-top:var(--s3);}
+
+  .notebook-section{margin-top:var(--s7);position:relative;z-index:1;}
+  .notebook-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:var(--s3);margin-bottom:var(--s4);}
+  .notebook-head h2{font-size:1.4rem;margin-bottom:0;}
+  .backup-actions{display:flex;gap:var(--s2);}
+  #restoreInput{display:none;}
+
+  .entries{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--s4);}
+  .entry-card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:var(--s3);display:flex;flex-direction:column;gap:var(--s3);
+    transition:border-color .15s ease;
+  }
+  .entry-card:hover{border-color:var(--phosphor);}
+  .entry-top{display:flex;gap:var(--s3);align-items:center;}
+  .entry-thumb{
+    width:42px;height:42px;border-radius:50%;flex:none;
+    background:radial-gradient(circle at 35% 30%, var(--phosphor-dim), #0A0E0C 70%);
+    border:1px solid var(--phosphor);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-display);color:var(--phosphor);font-size:.95rem;
+    overflow:hidden;
+  }
+  .entry-thumb img{width:100%;height:100%;object-fit:cover;}
+  .entry-info{flex:1;min-width:0;}
+  .entry-info .name{font-family:var(--font-display);font-size:.95rem;color:var(--parchment);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;}
+  .entry-info .meta{font-family:var(--font-mono);font-size:.68rem;color:var(--parchment-dim);}
+  .entry-actions{display:flex;gap:var(--s2);}
+  .empty-state{font-family:var(--font-mono);font-size:.85rem;color:var(--parchment-dim);border:1px dashed var(--line);border-radius:var(--radius);padding:var(--s5);text-align:center;}
+</style>
+</head>
+<body>
+<div class="ratio-field" aria-hidden="true"></div>
+
+<nav class="topnav">
+  <div class="inner">
+    <div class="brand"><span class="phi">φ</span> Da Vinci Resolution</div>
+    <div class="navlinks">
+      <a href="index.html">Suite</a>
+      <a href="generator.html" class="active">Card Generator</a>
+      <a href="dashboard.html">Principal Dashboard</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+
+  <div class="page-head">
+    <p class="eyebrow">Ledger entry</p>
+    <h1>Write a student into the notebook</h1>
+    <p>Fields cover what ICSE and CBSE schools actually ask for on a physical ID — admission number, board, house, blood group, guardian and emergency contact — plus a space for the student's own interests, because the card belongs to them too. Submitting saves a JSON entry and renders both sides of the card on the right.</p>
+  </div>
+
+  <div class="layout">
+    <form id="cardForm" class="panel" autocomplete="off">
+
+      <p class="form-section-label">School &amp; academic record</p>
+      <label for="fSchool">School name</label>
+      <input id="fSchool" placeholder="Delhi Public School">
+
+      <div class="field-row">
+        <div>
+          <label for="fBoard">Board</label>
+          <select id="fBoard">
+            <option value="CBSE">CBSE</option>
+            <option value="ICSE">ICSE</option>
+            <option value="State Board">State Board</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div>
+          <label for="fYear">Academic year</label>
+          <input id="fYear" placeholder="2026-27">
+        </div>
+      </div>
+
+      <p class="form-section-label">Student details</p>
+      <label for="fName">Full name</label>
+      <input id="fName" required placeholder="Aanya Raghav">
+
+      <div class="field-row">
+        <div>
+          <label for="fRoll">Roll no.</label>
+          <input id="fRoll" required placeholder="24">
+        </div>
+        <div>
+          <label for="fAdmission">Admission no.</label>
+          <input id="fAdmission" placeholder="DPS-2024-0192">
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div>
+          <label for="fClass">Class / section</label>
+          <input id="fClass" required placeholder="X-B">
+        </div>
+        <div>
+          <label for="fCourse">Stream <span class="mono" style="opacity:.6">(optional)</span></label>
+          <input id="fCourse" placeholder="Science">
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div>
+          <label for="fDob">Date of birth</label>
+          <input id="fDob" type="date">
+        </div>
+        <div>
+          <label for="fBlood">Blood group</label>
+          <input id="fBlood" placeholder="O+">
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div>
+          <label for="fHouse">House</label>
+          <select id="fHouse">
+            <option value="">No house</option>
+            <option>Red House</option>
+            <option>Blue House</option>
+            <option>Green House</option>
+            <option>Yellow House</option>
+          </select>
+        </div>
+        <div>
+          <label for="fValid">Card valid through</label>
+          <input id="fValid" type="month">
+        </div>
+      </div>
+
+      <p class="form-section-label">Guardian &amp; emergency contact</p>
+      <label for="fGuardianName">Father's / guardian's name</label>
+      <input id="fGuardianName" placeholder="Rakesh Raghav">
+
+      <div class="field-row">
+        <div>
+          <label for="fEmergency">Emergency contact</label>
+          <input id="fEmergency" placeholder="+91 90000 00000">
+        </div>
+        <div>
+          <label for="fTransport">Transport <span class="mono" style="opacity:.6">(optional)</span></label>
+          <input id="fTransport" placeholder="Bus Route 7 / Self">
+        </div>
+      </div>
+
+      <label for="fAddress">Residential address <span class="mono" style="opacity:.6">(optional)</span></label>
+      <textarea id="fAddress" rows="2" placeholder="House no., street, city, PIN"></textarea>
+
+      <p class="form-section-label">Interests &amp; talents</p>
+      <label for="fInterests">What does this student care about right now? <span class="mono" style="opacity:.6">(comma-separated)</span></label>
+      <input id="fInterests" placeholder="Robotics, Football, K-pop dance, Coding">
+      <div id="interestPreview" class="chip-row"></div>
+
+      <label for="fPhoto">Photograph <span class="mono" style="opacity:.6">(optional — initials are used otherwise)</span></label>
+      <input id="fPhoto" type="file" accept="image/*">
+
+      <div class="form-actions">
+        <button type="submit" class="btn primary">Save entry &amp; render card</button>
+        <button type="button" id="resetBtn" class="btn">New card</button>
+      </div>
+    </form>
+
+    <div class="preview-wrap">
+      <div class="card-stage">
+        <canvas id="cardCanvas" aria-label="Rendered student ID card preview"></canvas>
+      </div>
+      <div class="preview-actions">
+        <button id="downloadBtn" class="btn gold" disabled>Download PNG</button>
+        <button id="shareBtn" class="btn" disabled>Share to social</button>
+        <button id="flipBtn" class="btn" disabled>Flip card ⟲</button>
+        <span class="side-indicator" id="sideIndicator">Front</span>
+      </div>
+      <p class="preview-note">Save an entry to enable download, share &amp; flip. The back carries the contact and emergency details a front-facing card has no room for. Sharing uses your device's native share sheet where supported; otherwise the visible side downloads for you to post manually.</p>
+    </div>
+  </div>
+
+  <div class="notebook-section">
+    <div class="notebook-head">
+      <h2>Notebook entries <span class="mono" style="font-size:.85rem;color:var(--parchment-dim)" id="entryCount"></span></h2>
+      <div class="backup-actions">
+        <button id="backupBtn" class="btn small gold">Backup notebook (.json)</button>
+        <button id="restoreBtn" class="btn small">Restore from .json</button>
+        <input type="file" id="restoreInput" accept="application/json">
+      </div>
+    </div>
+    <div id="entries" class="entries"></div>
+  </div>
+
+</div>
+
+<!-- view-card lightbox, shared markup pattern with dashboard.html -->
+<div class="viewer-backdrop" id="viewerBackdrop">
+  <div class="viewer-modal">
+    <div class="viewer-head">
+      <div>
+        <h3 id="viewerName">Student card</h3>
+        <p id="viewerMeta"></p>
+      </div>
+      <button class="viewer-close" id="viewerClose" aria-label="Close">&times;</button>
+    </div>
+    <div class="card-stage">
+      <canvas id="viewerCanvas" aria-label="Full-size student ID card"></canvas>
+    </div>
+    <div class="viewer-actions">
+      <button class="btn gold" id="viewerDownloadBtn">Download PNG</button>
+      <button class="btn" id="viewerShareBtn">Share to social</button>
+      <button class="btn" id="viewerFlipBtn">Flip card ⟲</button>
+      <span class="side-indicator" id="viewerSideIndicator">Front</span>
+    </div>
+  </div>
+</div>
+
+<footer class="suite-footer">DA VINCI RESOLUTION · φ 1.618 · A NOTEBOOK, NOT A DATABASE</footer>
+
+<script src="store.js"></script>
+<script src="card-render.js"></script>
+<script>
+const canvas = document.getElementById('cardCanvas');
+canvas.width = CARD_TOTAL_W; canvas.height = CARD_TOTAL_H;
+let currentEntry = null;
+let currentPhotoData = null;
+let currentSide = 'front';
+
+async function renderCurrentSide(){
+  if(!currentEntry) return;
+  await renderCard(canvas, currentEntry, currentSide, currentPhotoData);
+  document.getElementById('sideIndicator').textContent = currentSide === 'front' ? 'Front' : 'Back';
+}
+
+/* ---------- form handling ---------- */
+
+const form = document.getElementById('cardForm');
+const downloadBtn = document.getElementById('downloadBtn');
+const shareBtn = document.getElementById('shareBtn');
+const flipBtn = document.getElementById('flipBtn');
+const photoInput = document.getElementById('fPhoto');
+const interestsInput = document.getElementById('fInterests');
+
+function parseInterests(raw){
+  return (raw || '').split(',').map(s => s.trim()).filter(Boolean);
+}
+
+interestsInput.addEventListener('input', () => {
+  const tags = parseInterests(interestsInput.value).slice(0,8);
+  document.getElementById('interestPreview').innerHTML = tags.map(t => `<span class="chip">${t}</span>`).join('');
+});
+
+photoInput.addEventListener('change', () => {
+  const file = photoInput.files[0];
+  if(!file) { currentPhotoData = null; return; }
+  const img = new Image();
+  img.onload = () => { currentPhotoData = img; renderCurrentSide(); };
+  img.src = URL.createObjectURL(file);
+});
+
+function readPhotoAsDataURL(){
+  return new Promise(resolve => {
+    const file = photoInput.files[0];
+    if(!file) return resolve(null);
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.readAsDataURL(file);
+  });
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const photoDataUrl = await readPhotoAsDataURL();
+  const data = {
+    school: document.getElementById('fSchool').value.trim(),
+    board: document.getElementById('fBoard').value,
+    academicYear: document.getElementById('fYear').value.trim(),
+    name: document.getElementById('fName').value.trim(),
+    roll: document.getElementById('fRoll').value.trim(),
+    admissionNo: document.getElementById('fAdmission').value.trim(),
+    className: document.getElementById('fClass').value.trim(),
+    course: document.getElementById('fCourse').value.trim(),
+    dob: document.getElementById('fDob').value,
+    blood: document.getElementById('fBlood').value.trim(),
+    house: document.getElementById('fHouse').value,
+    validThru: document.getElementById('fValid').value,
+    guardianName: document.getElementById('fGuardianName').value.trim(),
+    emergency: document.getElementById('fEmergency').value.trim(),
+    transport: document.getElementById('fTransport').value.trim(),
+    address: document.getElementById('fAddress').value.trim(),
+    interests: parseInterests(document.getElementById('fInterests').value),
+    photo: photoDataUrl
+  };
+  const entry = Notebook.add(data);
+  currentEntry = entry;
+  currentSide = 'front';
+  await renderCurrentSide();
+  downloadBtn.disabled = false; shareBtn.disabled = false; flipBtn.disabled = false;
+  toast('Entry saved to the notebook.');
+  renderEntryList();
+  form.reset();
+  document.getElementById('interestPreview').innerHTML = '';
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  form.reset();
+  document.getElementById('interestPreview').innerHTML = '';
+  currentEntry = null; currentPhotoData = null; currentSide = 'front';
+  downloadBtn.disabled = true; shareBtn.disabled = true; flipBtn.disabled = true;
+  document.getElementById('sideIndicator').textContent = 'Front';
+  canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+});
+
+flipBtn.addEventListener('click', async () => {
+  currentSide = currentSide === 'front' ? 'back' : 'front';
+  await renderCurrentSide();
+});
+
+downloadBtn.addEventListener('click', () => {
+  downloadCanvasPNG(canvas, `${(currentEntry?.name||'student-card').replace(/\s+/g,'_')}_${currentSide}.png`);
+});
+
+shareBtn.addEventListener('click', async () => {
+  const result = await shareCanvasPNG(
+    canvas,
+    `${(currentEntry?.name||'student-card').replace(/\s+/g,'_')}_${currentSide}.png`,
+    'Student ID',
+    `${currentEntry?.name}'s digital student ID — Da Vinci Resolution`
+  );
+  if(result === 'downloaded') toast('Your device can\u2019t share files directly — the card downloaded instead. Attach it to your post manually.');
+});
+
+/* ---------- view-card lightbox ---------- */
+
+const viewerCanvas = document.getElementById('viewerCanvas');
+viewerCanvas.width = CARD_TOTAL_W; viewerCanvas.height = CARD_TOTAL_H;
+let viewerEntry = null;
+let viewerSide = 'front';
+
+async function renderViewerSide(){
+  if(!viewerEntry) return;
+  await renderCard(viewerCanvas, viewerEntry, viewerSide);
+  document.getElementById('viewerSideIndicator').textContent = viewerSide === 'front' ? 'Front' : 'Back';
+}
+
+function openViewer(entry){
+  viewerEntry = entry;
+  viewerSide = 'front';
+  document.getElementById('viewerName').textContent = entry.name || 'Unnamed Student';
+  document.getElementById('viewerMeta').textContent = `${entry.className||'—'} · ROLL ${entry.roll||'—'} · ${entry.id||''}`;
+  renderViewerSide();
+  document.getElementById('viewerBackdrop').classList.add('show');
+}
+
+document.getElementById('viewerClose').addEventListener('click', () => {
+  document.getElementById('viewerBackdrop').classList.remove('show');
+});
+document.getElementById('viewerBackdrop').addEventListener('click', (e) => {
+  if(e.target.id === 'viewerBackdrop') document.getElementById('viewerBackdrop').classList.remove('show');
+});
+document.getElementById('viewerFlipBtn').addEventListener('click', () => {
+  viewerSide = viewerSide === 'front' ? 'back' : 'front';
+  renderViewerSide();
+});
+document.getElementById('viewerDownloadBtn').addEventListener('click', () => {
+  downloadCanvasPNG(viewerCanvas, `${(viewerEntry?.name||'student-card').replace(/\s+/g,'_')}_${viewerSide}.png`);
+});
+document.getElementById('viewerShareBtn').addEventListener('click', async () => {
+  const result = await shareCanvasPNG(
+    viewerCanvas,
+    `${(viewerEntry?.name||'student-card').replace(/\s+/g,'_')}_${viewerSide}.png`,
+    'Student ID',
+    `${viewerEntry?.name}'s digital student ID — Da Vinci Resolution`
+  );
+  if(result === 'downloaded') toast('Your device can\u2019t share files directly — the card downloaded instead. Attach it to your post manually.');
+});
+
+/* ---------- notebook list ---------- */
+
+function renderEntryList(){
+  const wrap = document.getElementById('entries');
+  const list = Notebook.all();
+  document.getElementById('entryCount').textContent = list.length ? `· ${list.length} entr${list.length===1?'y':'ies'}` : '';
+
+  if(!list.length){
+    wrap.innerHTML = '<div class="empty-state">No entries yet. Save your first card above and it will appear here.</div>';
+    return;
+  }
+
+  wrap.innerHTML = list.map(c => `
+    <div class="entry-card" data-id="${c.id}">
+      <div class="entry-top">
+        <div class="entry-thumb">${c.photo ? `<img src="${c.photo}" alt="">` : Notebook.initials(c.name)}</div>
+        <div class="entry-info">
+          <div class="name">${c.house ? `<span class="house-dot" style="background:${HOUSES[c.house]||'#5C6962'}"></span>` : ''}${c.name || 'Unnamed'}</div>
+          <div class="meta">CLASS ${c.className||'—'} · ROLL ${c.roll||'—'}</div>
+        </div>
+      </div>
+      <div class="entry-actions">
+        <button class="btn small view-entry" data-id="${c.id}">View</button>
+        <button class="btn small gold edit-entry" data-id="${c.id}">Edit</button>
+        <button class="btn small danger del-entry" data-id="${c.id}">Delete</button>
+      </div>
+    </div>
+  `).join('');
+
+  wrap.querySelectorAll('.view-entry').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const entry = Notebook.get(btn.dataset.id);
+      if(entry) openViewer(entry);
+    });
+  });
+
+  wrap.querySelectorAll('.edit-entry').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const entry = Notebook.get(btn.dataset.id);
+      if(!entry) return;
+      currentEntry = entry;
+      currentSide = 'front';
+      currentPhotoData = entry.photo ? await loadImage(entry.photo) : null;
+      await renderCurrentSide();
+      downloadBtn.disabled = false; shareBtn.disabled = false; flipBtn.disabled = false;
+      window.scrollTo({ top:0, behavior:'smooth' });
+    });
+  });
+
+  wrap.querySelectorAll('.del-entry').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if(!confirm('Remove this entry from the notebook?')) return;
+      Notebook.remove(btn.dataset.id);
+      toast('Entry removed.');
+      renderEntryList();
+      if(currentEntry && currentEntry.id === btn.dataset.id){
+        currentEntry = null; currentPhotoData = null; currentSide = 'front';
+        downloadBtn.disabled = true; shareBtn.disabled = true; flipBtn.disabled = true;
+        document.getElementById('sideIndicator').textContent = 'Front';
+        canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+      }
+    });
+  });
+}
+
+/* ---------- backup / restore ---------- */
+
+document.getElementById('backupBtn').addEventListener('click', () => {
+  const n = Notebook.backup();
+  toast(n ? `Backed up ${n} entr${n===1?'y':'ies'} to a .json file.` : 'Notebook is empty — nothing to back up yet.');
+});
+
+const restoreInput = document.getElementById('restoreInput');
+document.getElementById('restoreBtn').addEventListener('click', () => restoreInput.click());
+restoreInput.addEventListener('change', async () => {
+  const file = restoreInput.files[0];
+  if(!file) return;
+  const merge = confirm('Merge this backup into the current notebook?\n\nOK = merge (keeps existing entries)\nCancel = replace (overwrites everything currently saved)');
+  try{
+    const result = await Notebook.restore(file, merge ? 'merge' : 'replace');
+    toast(`Notebook restored — ${result.count} entries now saved.`);
+    renderEntryList();
+  }catch(err){
+    toast('Could not restore that file: ' + err.message, true);
+  }
+  restoreInput.value = '';
+});
+
+renderEntryList();
+</script>
+</body>
+</html>
